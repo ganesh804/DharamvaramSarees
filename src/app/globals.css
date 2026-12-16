@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-condensed: var(--font-condensed);
+}
+
+:root {
+  --maroon: #7A1228;
+  --maroon-dark: #3B0A15;
+  --gold: #C89B3C;
+  --gold-light: #E2BE6B;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scrollUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes scrollDown {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-scroll-up {
+  animation: scrollUp 28s linear infinite;
+}
+
+.animate-scroll-down {
+  animation: scrollDown 28s linear infinite;
+}
+
+.text-gradient-maroon-gold {
+  background: linear-gradient(90deg, #7A1228 0%, #B36A2E 48%, #D8A94B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-gold-maroon {
+  background: linear-gradient(90deg, #D4A442 0%, #9E4133 48%, #7A1228 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes hangerSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(1.4deg);
+  }
+  70% {
+    transform: rotate(-1.1deg);
+  }
+}
+
+.hover-hanger-sway:hover {
+  transform-origin: top center;
+  animation: hangerSway 1.6s ease-in-out infinite;
+}
+
+@keyframes heroBlurIn {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(18px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-hero-in {
+  animation: heroBlurIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-in-delay-1 {
+  animation: heroBlurIn 1s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.animate-hero-in-delay-2 {
+  animation: heroBlurIn 1s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
+.animate-hero-in-delay-3 {
+  animation: heroBlurIn 1s cubic-bezier(0.16, 1, 0.3, 1) 380ms both;
+}
+
+.btn-gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(226, 190, 107, 0.28) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold-shimmer:hover::after {
+  transform: translateX(120%);
+}
+
+/* Hide scrollbars cleanly on horizontal drag stages */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
