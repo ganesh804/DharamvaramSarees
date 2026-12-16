@@ -8,8 +8,10 @@ import { TickerStrip } from "./TickerStrip";
 import { ScrollReveal } from "./ScrollReveal";
 
 export function TryTheLook() {
-  const [activeIdx, setActiveIdx] = useState(6); // Default to "7 of 8 · Ivory Elephant" like the showcase
+  const [activeIdx, setActiveIdx] = useState(6); // Default to "7 of 8 · Lepakshi Ivory"
   const dragStartX = useRef<number | null>(null);
+  const didDrag = useRef(false);
+  const wheelLock = useRef(false);
   const { addToBag, addManyToBag, toggleWishlist, isWishlisted } = useStore();
 
   const currentLook = TRY_LOOKS[activeIdx];
@@ -21,13 +23,30 @@ export function TryTheLook() {
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartX.current = e.clientX;
+    didDrag.current = false;
   };
-  const handlePointerUp = (e: React.PointerEvent) => {
+  const handlePointerMove = (e: React.PointerEvent) => {
     if (dragStartX.current === null) return;
     const diff = e.clientX - dragStartX.current;
-    if (diff > 45) goPrev();
-    else if (diff < -45) goNext();
+    if (Math.abs(diff) > 36) {
+      didDrag.current = true;
+      if (diff > 0) goPrev();
+      else goNext();
+      dragStartX.current = e.clientX;
+    }
+  };
+  const handlePointerUp = () => {
     dragStartX.current = null;
+  };
+  const handleWheel = (e: React.WheelEvent) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+    if (Math.abs(delta) < 12 || wheelLock.current) return;
+    wheelLock.current = true;
+    if (delta > 0) goNext();
+    else goPrev();
+    setTimeout(() => {
+      wheelLock.current = false;
+    }, 260);
   };
 
   const handleAddFullLook = () => {
@@ -64,8 +83,11 @@ export function TryTheLook() {
           {/* Model Carousel Stage */}
           <div
             onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            className="relative h-[430px] sm:h-[500px] w-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none my-4"
+            onPointerLeave={handlePointerUp}
+            onWheel={handleWheel}
+            className="relative h-[430px] sm:h-[500px] w-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none my-4 touch-pan-y"
           >
             {/* Subtle warm spotlight behind centre model */}
             <div className="pointer-events-none absolute w-[340px] h-[340px] rounded-full bg-radial from-[#E2BE6B]/15 via-[#7A1228]/5 to-transparent blur-2xl" />
@@ -78,16 +100,18 @@ export function TryTheLook() {
               if (absOffset > 3) return null;
 
               const isCenter = offset === 0;
-              const translateX = offset * 175;
-              const scale = isCenter ? 1 : absOffset === 1 ? 0.8 : absOffset === 2 ? 0.64 : 0.5;
+              const translateX = offset * 195;
+              const scale = isCenter ? 1 : absOffset === 1 ? 0.78 : absOffset === 2 ? 0.6 : 0.46;
               const blur = isCenter ? "blur-0" : absOffset === 1 ? "blur-[1.5px]" : "blur-[3.5px]";
-              const opacity = isCenter ? 1 : absOffset === 1 ? 0.82 : absOffset === 2 ? 0.48 : 0.22;
+              const opacity = isCenter ? 1 : absOffset === 1 ? 0.85 : absOffset === 2 ? 0.5 : 0.22;
               const zIndex = 30 - absOffset * 5;
 
               return (
                 <button
                   key={look.id}
-                  onClick={() => setActiveIdx(idx)}
+                  onClick={() => {
+                    if (!didDrag.current) setActiveIdx(idx);
+                  }}
                   style={{
                     transform: `translateX(${translateX}px) scale(${scale})`,
                     opacity,
