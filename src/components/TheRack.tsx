@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { RACK_CATEGORIES, RACK_ITEMS, RackCategory, RackItem } from "@/data/noolamData";
+import { RACK_CATEGORIES, RACK_ITEMS, RackCategory, RackItem } from "@/data/dharmavaramData";
 import { useStore } from "@/context/StoreContext";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, HeartIcon } from "./Icons";
 import { TickerStrip } from "./TickerStrip";

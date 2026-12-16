@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { MUSE_REELS, MuseReel } from "@/data/noolamData";
+import { MUSE_REELS, MuseReel } from "@/data/dharmavaramData";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, PauseIcon, PlayIcon, VolumeOnIcon } from "./Icons";
 import { TickerStrip } from "./TickerStrip";
 import { ScrollReveal } from "./ScrollReveal";

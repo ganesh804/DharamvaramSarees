@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BRIDAL_SAREES } from "@/data/noolamData";
+import { BRIDAL_SAREES } from "@/data/dharmavaramData";
 import { useStore } from "@/context/StoreContext";
 import { ArrowLeftIcon, ArrowRightIcon, HeartIcon } from "./Icons";
 import { ScrollReveal } from "./ScrollReveal";

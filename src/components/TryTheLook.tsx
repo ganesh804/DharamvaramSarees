@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { TRY_LOOKS } from "@/data/noolamData";
+import { TRY_LOOKS } from "@/data/dharmavaramData";
 import { useStore } from "@/context/StoreContext";
 import { ArrowLeftIcon, ArrowRightIcon, BagIcon, HeartIcon, PlusIcon } from "./Icons";
 import { TickerStrip } from "./TickerStrip";

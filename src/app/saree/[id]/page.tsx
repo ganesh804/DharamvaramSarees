@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { PICK_SILK_CARDS, BRIDAL_SAREES, RACK_ITEMS } from "@/data/noolamData";
+import { PICK_SILK_CARDS, BRIDAL_SAREES, RACK_ITEMS } from "@/data/dharmavaramData";
 import { useStore } from "@/context/StoreContext";
 import { ArrowLeftIcon, BagIcon, HeartIcon } from "@/components/Icons";
 

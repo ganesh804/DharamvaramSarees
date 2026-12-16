@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { PICK_SILK_CARDS, SilkCard } from "@/data/noolamData";
+import { PICK_SILK_CARDS, SilkCard } from "@/data/dharmavaramData";
 import { useStore } from "@/context/StoreContext";
 import { ArrowLeftIcon, ArrowRightIcon, HeartIcon, PlusIcon } from "./Icons";
 import { ScrollReveal } from "./ScrollReveal";
