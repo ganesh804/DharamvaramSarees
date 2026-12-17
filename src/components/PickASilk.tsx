@@ -26,7 +26,7 @@ function SilkTiltCard({
   zIndex: number;
   onSelect: () => void;
 }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false, pressed: false });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, hovered: false, pressed: false });
   const { addToBag, toggleWishlist, isWishlisted } = useStore();
   const liked = isWishlisted(card.id);
 
@@ -36,16 +36,14 @@ function SilkTiltCard({
     const y = (e.clientY - rect.top) / rect.height;
     setTilt((prev) => ({
       ...prev,
-      rx: -(y - 0.5) * 18,
-      ry: (x - 0.5) * 18,
-      gx: x * 100,
-      gy: y * 100,
+      rx: -(y - 0.5) * 16,
+      ry: (x - 0.5) * 16,
       hovered: true,
     }));
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false, pressed: false });
+    setTilt({ rx: 0, ry: 0, hovered: false, pressed: false });
   };
 
   return (
@@ -71,14 +69,6 @@ function SilkTiltCard({
         }}
         className="relative h-[335px] sm:h-[370px] rounded-2xl p-4 overflow-hidden shadow-xl transition-transform duration-200 ease-out cursor-pointer select-none border border-white/25"
       >
-        {/* Subtle 3D Specular Sheen */}
-        <div
-          style={{
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28) 0%, transparent 55%)`,
-          }}
-          className="absolute inset-0 z-25 pointer-events-none transition-opacity duration-200"
-        />
-
         {/* Dashed inner border */}
         <div className="absolute inset-2 rounded-xl border border-dashed border-white/25 pointer-events-none" />
 
@@ -110,13 +100,13 @@ function SilkTiltCard({
           <div>{card.titleLine2}</div>
         </div>
 
-        {/* Cutout Model standing in front of title (natural colours, no filter) */}
+        {/* Cutout Model standing in front of title (warm editorial tone, no white glare) */}
         <div className="absolute inset-x-0 bottom-0 top-12 z-20 flex items-end justify-center pointer-events-none">
           <img
             src={card.image}
             alt={`${card.titleLine1} ${card.titleLine2}`}
             draggable={false}
-            className="h-[95%] w-auto object-contain object-bottom drop-shadow-[0_14px_20px_rgba(0,0,0,0.42)]"
+            className="h-[95%] w-auto object-contain object-bottom contrast-[1.08] saturate-[1.08] brightness-[0.93] drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
           />
         </div>
 
@@ -149,16 +139,29 @@ function SilkTiltCard({
 
 export function PickASilk() {
   const router = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
   const N = PICK_SILK_CARDS.length;
   const [phase, setPhase] = useState(3); // Start centered on index 3 (Mangalagiri Garden)
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
   const dragStartX = useRef<number | null>(null);
   const dragStartPhase = useRef<number>(3);
   const didDrag = useRef<boolean>(false);
 
-  // Continuous circular arc rotation (+0.3s faster pace); pauses cleanly when hovering or dragging
+  // Only run rAF loop when section is visible in viewport (smooth mobile scrolling)
   useEffect(() => {
-    if (paused) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.05,
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Continuous circular arc rotation (+0.3s faster pace); pauses on hover/drag/off-screen
+  useEffect(() => {
+    if (paused || !inView) return;
     let rafId: number;
     let last = performance.now();
 
@@ -171,7 +174,7 @@ export function PickASilk() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [paused, N]);
+  }, [paused, inView, N]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartX.current = e.clientX;
@@ -198,7 +201,7 @@ export function PickASilk() {
   };
 
   return (
-    <section id="pick-a-silk" className="w-full bg-white py-20 sm:py-24 overflow-hidden">
+    <section ref={sectionRef} id="pick-a-silk" className="w-full bg-white py-20 sm:py-24 overflow-hidden">
       <ScrollReveal className="max-w-7xl mx-auto px-6 sm:px-10 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="flex items-center gap-4">
           <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#1A1412]">
@@ -242,7 +245,7 @@ export function PickASilk() {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          className="relative w-full h-[460px] sm:h-[500px] flex items-start justify-center pt-10 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+          className="relative w-full h-[460px] sm:h-[500px] flex items-start justify-center pt-10 cursor-grab active:cursor-grabbing select-none overflow-hidden touch-pan-y"
         >
           {PICK_SILK_CARDS.map((card, idx) => {
             let offset = idx - phase;

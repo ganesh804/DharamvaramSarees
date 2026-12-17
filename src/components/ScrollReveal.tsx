@@ -29,32 +29,31 @@ export function ScrollReveal({
           observer.unobserve(el);
         }
       },
-      { threshold: 0.1, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -20px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  // GPU-composited transform + opacity only (no expensive mobile blur repaints)
   const hiddenTransform =
     variant === "tilt3d"
-      ? "opacity-0 blur-[10px] translate-y-10 [transform:perspective(1200px)_rotateX(11deg)_scale(0.95)]"
+      ? "opacity-0 translate-y-6 [transform:perspective(1100px)_rotateX(7deg)_scale(0.97)]"
       : variant === "scale"
-      ? "opacity-0 blur-[8px] scale-95 translate-y-6"
-      : variant === "blur"
-      ? "opacity-0 blur-[14px] scale-[0.98]"
-      : variant === "fade"
-      ? "opacity-0 blur-[6px]"
-      : "opacity-0 blur-[8px] translate-y-8";
+      ? "opacity-0 scale-97 translate-y-4"
+      : variant === "fade" || variant === "blur"
+      ? "opacity-0 translate-y-3"
+      : "opacity-0 translate-y-5";
 
   const visibleTransform =
-    "opacity-100 blur-0 translate-y-0 [transform:perspective(1200px)_rotateX(0deg)_scale(1)]";
+    "opacity-100 translate-y-0 [transform:perspective(1100px)_rotateX(0deg)_scale(1)]";
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity,filter] ${
+      style={{ transitionDelay: `${Math.min(delayMs, 180)}ms` }}
+      className={`transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] ${
         visible ? visibleTransform : hiddenTransform
       } ${className}`}
     >
@@ -67,10 +66,16 @@ export function ScrollProgressBar() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    let ticking = false;
     const onScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
+        ticking = false;
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -81,7 +86,7 @@ export function ScrollProgressBar() {
     <div className="fixed top-0 inset-x-0 z-[100] h-[2.5px] bg-transparent pointer-events-none">
       <div
         style={{ width: `${progress}%` }}
-        className="h-full bg-gradient-to-r from-[#7A1228] via-[#C89B3C] to-[#E2BE6B] transition-[width] duration-100 ease-out shadow-[0_0_8px_rgba(226,190,107,0.65)]"
+        className="h-full bg-gradient-to-r from-[#7A1228] via-[#C89B3C] to-[#E2BE6B]"
       />
     </div>
   );

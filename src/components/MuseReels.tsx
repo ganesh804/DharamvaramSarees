@@ -1,19 +1,31 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { MUSE_REELS, MuseReel } from "@/data/dharmavaramData";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, PauseIcon, PlayIcon, VolumeOnIcon } from "./Icons";
 import { TickerStrip } from "./TickerStrip";
 import { ScrollReveal } from "./ScrollReveal";
 
 export function MuseReels() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeIdx, setActiveIdx] = useState(3); // Default Reel 04 Pachai Pattu
   const [autoPlay, setAutoPlay] = useState(true);
+  const [inView, setInView] = useState(false);
   const [progress, setProgress] = useState(35);
   const [fullScreenReel, setFullScreenReel] = useState<MuseReel | null>(null);
 
   useEffect(() => {
-    if (!autoPlay || fullScreenReel) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.05,
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!autoPlay || fullScreenReel || !inView) return;
     const timer = setInterval(() => {
       setProgress((p) => {
         if (p >= 100) {
@@ -24,7 +36,7 @@ export function MuseReels() {
       });
     }, 120);
     return () => clearInterval(timer);
-  }, [autoPlay, fullScreenReel]);
+  }, [autoPlay, fullScreenReel, inView]);
 
   const goPrev = () => {
     setProgress(0);
@@ -37,7 +49,7 @@ export function MuseReels() {
   };
 
   return (
-    <section id="muse-reels" className="w-full bg-white pt-16 sm:pt-20 overflow-hidden">
+    <section ref={sectionRef} id="muse-reels" className="w-full bg-white pt-16 sm:pt-20 overflow-hidden">
       <ScrollReveal className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* Header & Top-Right Controls */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">

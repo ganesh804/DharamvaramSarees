@@ -124,7 +124,7 @@ export function TryTheLook() {
                     src={look.modelImage}
                     alt={look.title}
                     draggable={false}
-                    className="h-[380px] sm:h-[450px] w-auto object-contain rounded-xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.12)]"
+                    className="h-[380px] sm:h-[450px] w-auto object-contain rounded-xl contrast-[1.06] saturate-[1.06] brightness-[0.94] drop-shadow-[0_18px_28px_rgba(0,0,0,0.12)]"
                   />
                 </button>
               );
